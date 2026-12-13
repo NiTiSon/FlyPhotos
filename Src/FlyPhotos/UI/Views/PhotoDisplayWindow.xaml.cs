@@ -948,7 +948,9 @@ public sealed partial class PhotoDisplayWindow
 
             // Touch goes through Tapped instead, which WinUI doesn't raise after a pan/pinch.
             case PointerUpdateKind.LeftButtonReleased when e.Pointer.PointerDeviceType != PointerDeviceType.Touch:
-                HandleClickOutside(currentPoint.Position);
+                // A click in an edge nav zone navigates (in Tapped); it must not also click outside.
+                if (!IsInEdgeNavZone(currentPoint.Position))
+                    HandleClickOutside(currentPoint.Position);
                 break;
 
             case PointerUpdateKind.MiddleButtonReleased:
@@ -1038,11 +1040,31 @@ public sealed partial class PhotoDisplayWindow
         }
     }
 
-    // A touch tap: the touch version of a click outside the image.
-    private void D2dCanvas_Tapped(object sender, TappedRoutedEventArgs e)
+    // A touch tap: the touch version of a click outside the image. Mouse taps land here too, but
+    // only an edge nav zone click does anything for them.
+    private async void D2dCanvas_Tapped(object sender, TappedRoutedEventArgs e)
     {
+        var position = e.GetPosition(D2dCanvas);
+        if (IsInEdgeNavZone(position))
+        {
+            await _photoController.Fly(position.X <= AppConfig.Settings.EdgeClickZoneWidth
+                ? NavDirection.Prev
+                : NavDirection.Next);
+            return;
+        }
         if (e.PointerDeviceType == PointerDeviceType.Touch)
-            HandleClickOutside(e.GetPosition(D2dCanvas));
+            HandleClickOutside(position);
+    }
+
+    /// <summary>
+    /// Whether a click at <paramref name="position"/> is in the configured left/right edge nav zone.
+    /// Off, and for a single photo, the zone does nothing (so the click keeps its old meaning).
+    /// </summary>
+    private bool IsInEdgeNavZone(Point position)
+    {
+        if (!AppConfig.Settings.EnableEdgeClickNavigation || _photoController.IsSinglePhoto()) return false;
+        var zoneWidth = AppConfig.Settings.EdgeClickZoneWidth;
+        return position.X <= zoneWidth || position.X >= D2dCanvas.ActualWidth - zoneWidth;
     }
 
     // Mouse/pen manipulations are completed at once, so ManipulationDelta only ever sees touch.
@@ -1080,6 +1102,9 @@ public sealed partial class PhotoDisplayWindow
             _lastPointerDownKind is PointerUpdateKind.XButton1Pressed or PointerUpdateKind.XButton2Pressed) return;
         var rawPosition = e.GetPosition(D2dCanvas);
         var point = rawPosition.AdjustForDpi(D2dCanvas);
+
+        // The edge nav zone already handled the click; don't also maximize or toggle zoom.
+        if (IsInEdgeNavZone(rawPosition)) return;
 
         if (_canvasController.IsPressedOnImage(point))
         {

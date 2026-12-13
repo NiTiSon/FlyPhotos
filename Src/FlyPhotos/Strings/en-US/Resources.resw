@@ -468,6 +468,18 @@ Settings &gt; Apps &gt; Default apps.</value>
   <data name="SettingsCardDeveloperSupport.Header" xml:space="preserve">
     <value>Support FlyPhotos</value>
   </data>
+  <data name="SettingsCardEdgeClickNavigation.Description" xml:space="preserve">
+    <value>Click the left side of the window for the previous photo and the right side for the next.</value>
+  </data>
+  <data name="SettingsCardEdgeClickNavigation.Header" xml:space="preserve">
+    <value>Navigate by clicking window edges</value>
+  </data>
+  <data name="SettingsCardEdgeClickZoneWidth.Description" xml:space="preserve">
+    <value>How far from the left and right edges a click navigates, in pixels.</value>
+  </data>
+  <data name="SettingsCardEdgeClickZoneWidth.Header" xml:space="preserve">
+    <value>Edge click width</value>
+  </data>
   <data name="SettingsCardExternalApps.Description" xml:space="preserve">
     <value>Select external apps to add as shortcuts. Long press a shortcut to remove it.</value>
   </data>

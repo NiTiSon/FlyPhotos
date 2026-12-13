@@ -74,6 +74,10 @@ public class AppSettings
     public string ExternalApp4 { get; set; } = string.Empty;
     public bool ShowZoomPercent { get; set; } = true;
     public bool ShowEdgeNavArrows { get; set; } = false;
+    /// <summary>A click in the left/right edge zone navigates to the previous/next photo.</summary>
+    public bool EnableEdgeClickNavigation { get; set; } = false;
+    /// <summary>Width of the clickable left/right edge zones, in DIPs.</summary>
+    public int EdgeClickZoneWidth { get; set; } = 60;
     public bool DecodeRawData { get; set; } = false;
     /// <summary>Convert HQ images from their embedded colour profile (#86). Off: the readers' usual decode.</summary>
     public bool ColorManagement { get; set; } = false;

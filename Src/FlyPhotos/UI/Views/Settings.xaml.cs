@@ -127,6 +127,8 @@ internal sealed partial class Settings
         ComboImageScalingQuality.SelectedIndex = GetIndexForImageScalingQuality(AppConfig.Settings.ImageScalingQuality);
         ButtonShowZoomPercent.IsOn = AppConfig.Settings.ShowZoomPercent;
         ButtonShowEdgeNavArrows.IsOn = AppConfig.Settings.ShowEdgeNavArrows;
+        ButtonEdgeClickNavigation.IsOn = AppConfig.Settings.EnableEdgeClickNavigation;
+        SliderEdgeClickZoneWidth.Value = AppConfig.Settings.EdgeClickZoneWidth;
         ButtonShowCheckeredBackground.IsOn = AppConfig.Settings.CheckeredBackground;
         SliderImageFitPercentage.Value = AppConfig.Settings.ImageFitPercentage;
         ButtonStretchSmallImages.IsOn = AppConfig.Settings.StretchSmallImages;
@@ -180,6 +182,8 @@ internal sealed partial class Settings
         ComboImageScalingQuality.SelectionChanged += ComboImageScalingQuality_OnSelectionChanged;
         ButtonShowZoomPercent.Toggled += ButtonShowZoomPercent_OnToggled;
         ButtonShowEdgeNavArrows.Toggled += ButtonShowEdgeNavArrows_OnToggled;
+        ButtonEdgeClickNavigation.Toggled += ButtonEdgeClickNavigation_OnToggled;
+        SliderEdgeClickZoneWidth.ValueChanged += SliderEdgeClickZoneWidth_ValueChanged;
         ButtonShowCheckeredBackground.Toggled += ButtonShowCheckeredBackground_OnToggled;
         SliderImageFitPercentage.ValueChanged += SliderImageFitPercentage_ValueChanged;
         ButtonStretchSmallImages.Toggled += ButtonStretchSmallImages_OnToggled;
@@ -567,6 +571,20 @@ internal sealed partial class Settings
     {
         AppConfig.Settings.ShowEdgeNavArrows = ButtonShowEdgeNavArrows.IsOn;
         SettingChanged?.Invoke(Setting.EdgeNavArrowsShowHide);
+        await AppConfig.SaveAsync();
+    }
+
+    // Read live when a click lands, so the photo window needs no notification.
+    private async void ButtonEdgeClickNavigation_OnToggled(object sender, RoutedEventArgs e)
+    {
+        ExpandWhenOn(SettingsCardEdgeClickNavigation, ButtonEdgeClickNavigation.IsOn);
+        AppConfig.Settings.EnableEdgeClickNavigation = ButtonEdgeClickNavigation.IsOn;
+        await AppConfig.SaveAsync();
+    }
+
+    private async void SliderEdgeClickZoneWidth_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
+    {
+        AppConfig.Settings.EdgeClickZoneWidth = (int)SliderEdgeClickZoneWidth.Value;
         await AppConfig.SaveAsync();
     }
 

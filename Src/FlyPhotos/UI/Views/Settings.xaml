@@ -309,6 +309,29 @@
                         </controls:SettingsCard>
 
                         <controls:SettingsExpander
+                            x:Name="SettingsCardEdgeClickNavigation"
+                            x:Uid="SettingsCardEdgeClickNavigation"
+                            Margin="0,5,0,0"
+                            HeaderIcon="{ui:FontIcon Glyph=&#xE8B0;, FontFamily={StaticResource FluentIcons}}">
+                            <ToggleSwitch x:Name="ButtonEdgeClickNavigation" HorizontalAlignment="Right" />
+                            <controls:SettingsExpander.Items>
+                                <controls:SettingsCard
+                                    x:Name="SettingsCardEdgeClickZoneWidth"
+                                    x:Uid="SettingsCardEdgeClickZoneWidth"
+                                    IsEnabled="{x:Bind ButtonEdgeClickNavigation.IsOn, Mode=OneWay}">
+                                    <Slider
+                                        x:Name="SliderEdgeClickZoneWidth"
+                                        MinWidth="150"
+                                        Maximum="200"
+                                        Minimum="20"
+                                        SmallChange="10"
+                                        StepFrequency="10"
+                                        Value="60" />
+                                </controls:SettingsCard>
+                            </controls:SettingsExpander.Items>
+                        </controls:SettingsExpander>
+
+                        <controls:SettingsExpander
                             x:Name="SettingsCardShowThumbnail"
                             x:Uid="SettingsCardShowThumbnail"
                             Margin="0,5,0,0"
