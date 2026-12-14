@@ -17,9 +17,6 @@ namespace FlyPhotos.UI.Behaviors;
 /// </remarks>
 internal sealed class EdgeNavHoverFader
 {
-    /// <summary>Top strip left to <see cref="WindowCaptionButtonFader"/>'s title bar zone.</summary>
-    private const double TopExclusionHeight = 40;
-
     private readonly UIElement _rootElement;
     private readonly FrameworkElement _prevHighlight;
     private readonly FrameworkElement _nextHighlight;
@@ -88,8 +85,8 @@ internal sealed class EdgeNavHoverFader
             _appliedWidth = zoneWidth;
             _prevHighlight.Width = _nextHighlight.Width = zoneWidth;
         }
-        var inBand = pos.Y > TopExclusionHeight;
-        Apply(inBand && pos.X <= zoneWidth, inBand && pos.X >= width - zoneWidth);
+        
+        Apply(pos.X <= zoneWidth, pos.X >= width - zoneWidth);
     }
 
     private void Apply(bool showPrev, bool showNext)

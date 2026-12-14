@@ -120,7 +120,6 @@
         <Border
             x:Name="EdgeHighlightPrev"
             Width="60"
-            Margin="0,40,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Stretch"
             IsHitTestVisible="False"
@@ -139,7 +138,6 @@
         <Border
             x:Name="EdgeHighlightNext"
             Width="60"
-            Margin="0,40,0,0"
             HorizontalAlignment="Right"
             VerticalAlignment="Stretch"
             IsHitTestVisible="False"
