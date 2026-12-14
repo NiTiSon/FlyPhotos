@@ -86,8 +86,6 @@ public sealed partial class PhotoDisplayWindow
     // Registrations of the IsPressed callbacks on the four nav buttons, to unregister them on close.
     private readonly long _backIsPressedToken;
     private readonly long _nextIsPressedToken;
-    private readonly long _edgePrevIsPressedToken;
-    private readonly long _edgeNextIsPressedToken;
     // Ends a wheel-scroll navigation burst once the wheel has been still this long (restarted by each notch).
     private readonly DispatcherTimer _wheelScrollBrakeTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     // Which button the last mouse press on the canvas was, so a double press of a side button isn't taken as a
@@ -114,7 +112,7 @@ public sealed partial class PhotoDisplayWindow
     private readonly InactivityFader _folderNameFader;             // flashes the folder name after a folder switch
     private readonly MouseAutoHider _mouseAutoHider;               // hides an idle mouse cursor
     private readonly WindowCaptionButtonFader _captionButtonFader; // fades the min/max/close buttons
-    private readonly EdgeNavArrowFader _edgeNavArrowFader;         // the prev/next arrows at the window edges
+    private readonly EdgeNavHoverFader _edgeNavHoverFader;         // the hover highlight at the window edges
     private readonly CaptionScrimFader _captionScrimFader;         // the shade behind the caption buttons
     private readonly WindowPlacementManager _windPlacementManager; // remembers the window's position and size
     private readonly WindowFullScreenManager _windFullScreenManager; // full screen, maximize, restore
@@ -240,8 +238,6 @@ public sealed partial class PhotoDisplayWindow
 
         _backIsPressedToken = ButtonBack.RegisterPropertyChangedCallback(ButtonBase.IsPressedProperty, ButtonBackNext_IsPressedChanged);
         _nextIsPressedToken = ButtonNext.RegisterPropertyChangedCallback(ButtonBase.IsPressedProperty, ButtonBackNext_IsPressedChanged);
-        _edgePrevIsPressedToken = EdgeButtonPrev.RegisterPropertyChangedCallback(ButtonBase.IsPressedProperty, ButtonBackNext_IsPressedChanged);
-        _edgeNextIsPressedToken = EdgeButtonNext.RegisterPropertyChangedCallback(ButtonBase.IsPressedProperty, ButtonBackNext_IsPressedChanged);
 
         _wheelScrollBrakeTimer.Tick += WheelScrollBrakeTimer_Tick;
         _rightClickZoomHoldTimer.Tick += RightClickZoomHoldTimer_Tick;
@@ -260,7 +256,8 @@ public sealed partial class PhotoDisplayWindow
         _windPlacementManager = new WindowPlacementManager(this, AppConfig.Settings.WindowState);
         _windFullScreenManager = new WindowFullScreenManager(this);
         _captionButtonFader = new WindowCaptionButtonFader(AppWindow.TitleBar, MainLayout, AppConfig.Settings.AutoHideCaptionButtons, ButtonFullScreenClose);
-        _edgeNavArrowFader = new EdgeNavArrowFader(MainLayout, EdgeButtonPrev, EdgeButtonNext, EdgeNavArrowsWanted());
+        _edgeNavHoverFader = new EdgeNavHoverFader(MainLayout, EdgeHighlightPrev, EdgeHighlightNext, EdgeNavHoverWanted(),
+            () => AppConfig.Settings.EdgeClickZoneWidth);
         _captionScrimFader = new CaptionScrimFader(MainLayout, CaptionScrim, CaptionScrimTop, CaptionScrimBottom,
             AppWindow, _windAppearanceManager.CaptionButtonForeground);
         _windAppearanceManager.CaptionButtonForegroundChanged += WindAppearanceManager_CaptionButtonForegroundChanged;
@@ -386,8 +383,6 @@ public sealed partial class PhotoDisplayWindow
     {
         ButtonBack.UnregisterPropertyChangedCallback(ButtonBase.IsPressedProperty, _backIsPressedToken);
         ButtonNext.UnregisterPropertyChangedCallback(ButtonBase.IsPressedProperty, _nextIsPressedToken);
-        EdgeButtonPrev.UnregisterPropertyChangedCallback(ButtonBase.IsPressedProperty, _edgePrevIsPressedToken);
-        EdgeButtonNext.UnregisterPropertyChangedCallback(ButtonBase.IsPressedProperty, _edgeNextIsPressedToken);
         _wheelScrollBrakeTimer.Stop();
         _wheelScrollBrakeTimer.Tick -= WheelScrollBrakeTimer_Tick;
         _rightClickZoomHoldTimer.Stop();
@@ -395,7 +390,7 @@ public sealed partial class PhotoDisplayWindow
         _rightClickZoomRepeatTimer.Stop();
         _rightClickZoomRepeatTimer.Tick -= RightClickZoomRepeatTimer_Tick;
         _sideButtonNav.Detach();
-        _edgeNavArrowFader.Enabled = false;
+        _edgeNavHoverFader.Enabled = false;
 
         AppWindow.Closing -= PhotoDisplayWindow_Closing;
         AppWindow.Changed -= AppWindow_Changed;
@@ -669,17 +664,18 @@ public sealed partial class PhotoDisplayWindow
 
     #region Navigation
 
-    // A toolbar or edge nav button: one step per click, and per repeat while held (they are RepeatButtons).
+    // A toolbar nav button: one step per click, and per repeat while held (they are RepeatButtons).
+    // The window-edge zones navigate on Tapped instead; see IsInEdgeNavZone.
     private async void ButtonBackNext_OnClick(object sender, RoutedEventArgs e)
     {
         if (_photoController.IsSinglePhoto()) return;
-        var isPrev = ReferenceEquals(sender, ButtonBack) || ReferenceEquals(sender, EdgeButtonPrev);
+        var isPrev = ReferenceEquals(sender, ButtonBack);
         await _photoController.Fly(isPrev ? NavDirection.Prev : NavDirection.Next);
     }
 
-    /// <summary>Secondary instances hide the toolbar nav buttons, so they get no edge arrows either.</summary>
-    private static bool EdgeNavArrowsWanted() =>
-        AppConfig.Settings.ShowEdgeNavArrows && !AppConfig.Volatile.IsSecondaryInstance;
+    /// <summary>Secondary instances hide the toolbar nav buttons, so they get no edge hover either.</summary>
+    private static bool EdgeNavHoverWanted() =>
+        AppConfig.Settings.EnableEdgeClickNavigation && !AppConfig.Volatile.IsSecondaryInstance;
 
     /// <summary>
     /// Brakes once neither nav RepeatButton is held. RepeatButton has no "released" event, but
@@ -700,9 +696,9 @@ public sealed partial class PhotoDisplayWindow
         });
     }
 
-    // Whether any of the four nav buttons is held down.
+    // Whether either toolbar nav button is held down.
     private bool AnyNavButtonPressed() =>
-        ButtonBack.IsPressed || ButtonNext.IsPressed || EdgeButtonPrev.IsPressed || EdgeButtonNext.IsPressed;
+        ButtonBack.IsPressed || ButtonNext.IsPressed;
 
     // Scrolling over the nav buttons navigates, like scrolling over the strip.
     private async void ButtonBackNext_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
@@ -1058,7 +1054,8 @@ public sealed partial class PhotoDisplayWindow
 
     /// <summary>
     /// Whether a click at <paramref name="position"/> is in the configured left/right edge nav zone.
-    /// Off, and for a single photo, the zone does nothing (so the click keeps its old meaning).
+    /// The zone is active when either edge feature is on, so showing the arrows also makes them clickable
+    /// (as a zone, not a button). Off, and for a single photo, the click keeps its old meaning.
     /// </summary>
     private bool IsInEdgeNavZone(Point position)
     {
@@ -1545,8 +1542,8 @@ public sealed partial class PhotoDisplayWindow
             case Setting.KeyBindingsChanged:
                 _routes = ShortcutCatalog.Resolve();
                 break;
-            case Setting.EdgeNavArrowsShowHide:
-                _edgeNavArrowFader.Enabled = EdgeNavArrowsWanted();
+            case Setting.EdgeNavigationChange:
+                _edgeNavHoverFader.Enabled = EdgeNavHoverWanted();
                 break;
         }
     }

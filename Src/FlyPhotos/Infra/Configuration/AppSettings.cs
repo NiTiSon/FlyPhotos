@@ -73,8 +73,7 @@ public class AppSettings
     public string ExternalApp3 { get; set; } = string.Empty;
     public string ExternalApp4 { get; set; } = string.Empty;
     public bool ShowZoomPercent { get; set; } = true;
-    public bool ShowEdgeNavArrows { get; set; } = false;
-    /// <summary>A click in the left/right edge zone navigates to the previous/next photo.</summary>
+    /// <summary>Enables the left/right click zones and their hover highlight.</summary>
     public bool EnableEdgeClickNavigation { get; set; } = false;
     /// <summary>Width of the clickable left/right edge zones, in DIPs.</summary>
     public int EdgeClickZoneWidth { get; set; } = 60;

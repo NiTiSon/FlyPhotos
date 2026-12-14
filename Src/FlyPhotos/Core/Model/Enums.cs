@@ -98,7 +98,7 @@ public enum Setting
     ColorManagementChange,
     KeyBindingsChanged,
     Slideshow,
-    EdgeNavArrowsShowHide,
+    EdgeNavigationChange,
     /// <summary>A preview or HQ window size changed: the prefetch cache re-plans now.</summary>
     CacheSizeChange
 }

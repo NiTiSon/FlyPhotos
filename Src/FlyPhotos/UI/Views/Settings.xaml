@@ -300,14 +300,6 @@
                             <ToggleSwitch x:Name="ButtonShowZoomPercent" />
                         </controls:SettingsCard>
 
-                        <controls:SettingsCard
-                            x:Name="SettingsCardShowEdgeNavArrows"
-                            x:Uid="SettingsCardShowEdgeNavArrows"
-                            Margin="0,5,0,0"
-                            HeaderIcon="{ui:FontIcon Glyph=&#xE8AB;, FontFamily={StaticResource FluentIcons}}">
-                            <ToggleSwitch x:Name="ButtonShowEdgeNavArrows" />
-                        </controls:SettingsCard>
-
                         <controls:SettingsExpander
                             x:Name="SettingsCardEdgeClickNavigation"
                             x:Uid="SettingsCardEdgeClickNavigation"
@@ -323,7 +315,7 @@
                                         x:Name="SliderEdgeClickZoneWidth"
                                         MinWidth="150"
                                         Maximum="200"
-                                        Minimum="20"
+                                        Minimum="60"
                                         SmallChange="10"
                                         StepFrequency="10"
                                         Value="60" />
